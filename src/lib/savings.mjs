@@ -47,9 +47,13 @@ export function calcCompound({ initial = 0, monthly = 0, years, annualRate, peri
 export function calcSeverance({ startDate, endDate, last3MonthsPay, annualBonus = 0, annualLeavePay = 0 }) {
   const start = new Date(startDate), end = new Date(endDate);
   const days = Math.round((end - start) / 86_400_000) + 1;
-  // 퇴직 전 3개월 일수 (퇴직일 기준 역산)
-  const threeMonthsAgo = new Date(end); threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-  const periodDays = Math.round((end - threeMonthsAgo) / 86_400_000);
+  // 퇴직 전 3개월 일수: 퇴직일(마지막 근무일 다음 날)에서 3개월을 역산해 그 전날까지 센다.
+  // 3개월 전에 같은 날짜가 없으면(예: 5/31 → 2/31) 그 달 말일부터 센다.
+  const retire = new Date(end); retire.setUTCDate(retire.getUTCDate() + 1);
+  const y = retire.getUTCFullYear(), m = retire.getUTCMonth() - 3;
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const periodStart = new Date(Date.UTC(y, m, Math.min(retire.getUTCDate(), lastDay)));
+  const periodDays = Math.round((retire - periodStart) / 86_400_000);
   const totalPay = last3MonthsPay + annualBonus * 3 / 12 + annualLeavePay * 3 / 12;
   const avgDaily = totalPay / periodDays;
   const severance = days >= 365 ? avgDaily * 30 * days / 365 : 0;
