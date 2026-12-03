@@ -56,8 +56,11 @@ export function calcSeverance({ startDate, endDate, last3MonthsPay, annualBonus 
   const periodDays = Math.round((retire - periodStart) / 86_400_000);
   const totalPay = last3MonthsPay + annualBonus * 3 / 12 + annualLeavePay * 3 / 12;
   const avgDaily = totalPay / periodDays;
-  const severance = days >= 365 ? avgDaily * 30 * days / 365 : 0;
-  return { days, periodDays, avgDaily, severance, eligible: days >= 365 };
+  // 1년 이상: 퇴직일이 입사 1주년 날짜 이후여야 한다 (윤년이 끼면 366일 필요)
+  const anniversary = new Date(start); anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
+  const eligible = retire >= anniversary;
+  const severance = eligible ? avgDaily * 30 * days / 365 : 0;
+  return { days, periodDays, avgDaily, severance, eligible };
 }
 
 // 부가세 10%

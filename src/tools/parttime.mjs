@@ -1,4 +1,4 @@
-import { calcParttime, MIN_WAGE } from '../lib/labor.mjs';
+import { calcParttime, MIN_WAGE, INSURANCE_RATE } from '../lib/labor.mjs';
 import { num, wonKo } from '../lib/format.mjs';
 import { ad, affiliate, faqHtml, faqJsonld, webAppJsonld, breadcrumb, relatedTools, field, select, base } from '../lib/html.mjs';
 
@@ -10,13 +10,15 @@ function calcForm(hourly = MIN_WAGE.hourly) {
   return `<div class="card"><div class="calc"><div>
 ${field({ id: 'hourly', label: '시급', unit: '원', value: num(hourly), hint: `${YEAR}년 최저시급 ${num(MIN_WAGE.hourly)}원`, chips: WAGES.map((w) => ({ l: w === MIN_WAGE.hourly ? '최저시급' : num(w), v: w })) })}
 <div class="row">${field({ id: 'hoursPerDay', label: '하루 근무시간', unit: '시간', value: '8', inputmode: 'decimal', chips: [4, 5, 6, 8].map((v) => ({ l: `${v}시간`, v })) })}${field({ id: 'daysPerWeek', label: '주 근무일수', unit: '일', value: '5', chips: [2, 3, 5, 6].map((v) => ({ l: `${v}일`, v })) })}</div>
-<div class="row">${field({ id: 'night', label: '주당 야간근무', unit: '시간', value: '0', inputmode: 'decimal', hint: '22시~06시, 5인 이상 사업장 50% 가산' })}${select({ id: 'tax', label: '공제', value: 'none', options: [{ v: 'none', l: '공제 없음' }, { v: 'freelancer', l: '3.3% 원천징수' }, { v: 'insurance', l: '4대보험 (약 9.4%)' }] })}</div>
+<div class="row">${field({ id: 'night', label: '주당 야간근무', unit: '시간', value: '0', inputmode: 'decimal', hint: '22시~06시, 5인 이상 사업장 50% 가산' })}${select({ id: 'tax', label: '공제', value: 'none', options: [{ v: 'none', l: '공제 없음' }, { v: 'freelancer', l: '3.3% 원천징수' }, { v: 'insurance', l: `4대보험 (약 ${(INSURANCE_RATE * 100).toFixed(1)}%)` }] })}</div>
+${select({ id: 'size', label: '사업장 규모', value: 'five', options: [{ v: 'five', l: '상시 5인 이상 (연장·야간 50% 가산)' }, { v: 'small', l: '5인 미만 (가산 없음)' }] })}
 </div><div class="result"><div class="sub">월 예상 급여</div><div class="big" id="r-net">-</div>
 <div class="sub" id="r-holiday-msg"></div>
 <table class="kv"><tbody>
 <tr><td>주 근무시간</td><td id="r-weekly"></td></tr>
 <tr><td>기본급 (월)</td><td id="r-base"></td></tr>
 <tr><td>주휴수당 (월)</td><td id="r-holiday"></td></tr>
+<tr><td>연장 가산 (월)</td><td id="r-overtime"></td></tr>
 <tr><td>야간수당 (월)</td><td id="r-night"></td></tr>
 <tr><td>공제</td><td id="r-ded"></td></tr>
 <tr class="total"><td>월 실수령</td><td id="r-total"></td></tr>
@@ -41,10 +43,11 @@ function seoBody(hl) {
 <p><strong>월급 = (주 근무시간 + 주휴시간) × 4.345주 × 시급</strong> 입니다. 하루 8시간 주 5일이면 주 40시간에 주휴 8시간을 더한 48시간 × 4.345 = 약 209시간이 되어, ${YEAR}년 최저시급 ${num(MIN_WAGE.hourly)}원 기준 월 ${num(MIN_WAGE.monthly209)}원입니다. 주휴수당을 빼고 계산하면 월 ${num(MIN_WAGE.hourly * 174)}원으로 36만원 넘게 차이가 납니다.</p>
 <h3>주휴수당 계산</h3>
 <ul><li>주 15시간 이상 근무 + 소정근로일 개근 시 발생</li><li>주 40시간 이상: 8시간 × 시급 (최저시급 기준 주 ${num(MIN_WAGE.hourly * 8)}원)</li><li>주 40시간 미만: (주 근무시간 ÷ 40) × 8 × 시급</li><li>주 15시간 미만: 주휴수당 없음</li></ul>
+<p>상시 5인 이상 사업장에서 하루 8시간 또는 주 40시간을 넘겨 일하면 넘은 시간에 50%를 더 받습니다. 계산기는 사업장 규모를 선택하면 이를 반영합니다.</p>
 ${ad('inArticle')}
 <h2>시급·근무시간별 월급 (${YEAR}년, 주휴 포함, 세전)</h2>${wageTable(hl)}
 <h2>알바생이 꼭 확인할 것</h2>
-<ul><li><strong>근로계약서</strong>: 시급, 근무시간, 주휴일을 서면으로 받으세요. 미작성 시 사업주에게 과태료가 부과됩니다.</li><li><strong>최저임금 위반</strong>: 시급이 ${num(MIN_WAGE.hourly)}원 미만이거나 주휴수당을 주지 않으면 고용노동부에 진정할 수 있습니다. 수습 기간이라도 1년 이상 계약이 아니면 최저임금의 90% 미만으로 줄 수 없습니다.</li><li><strong>임금명세서</strong>: 2021년 11월부터 모든 사업장이 급여 지급 시 명세서를 교부해야 합니다.</li><li><strong>퇴직금</strong>: 주 15시간 이상, 1년 이상 근무한 알바도 퇴직금을 받습니다. <a href="${base}/severance/">퇴직금 계산기</a>에서 확인하세요.</li></ul>
+<ul><li><strong>근로계약서</strong>: 시급, 근무시간, 주휴일을 서면으로 받으세요. 미작성 시 사업주에게 과태료가 부과됩니다.</li><li><strong>최저임금 위반</strong>: 시급이 ${num(MIN_WAGE.hourly)}원 미만이거나 주휴수당을 주지 않으면 고용노동부에 진정할 수 있습니다. 수습이라도 계약 기간이 1년 미만이면 감액할 수 없습니다. 1년 이상 계약일 때만 수습 시작 3개월 이내에 최저임금의 90%까지 줄 수 있고, 단순노무 업무는 감액할 수 없습니다.</li><li><strong>임금명세서</strong>: 2021년 11월부터 모든 사업장이 급여 지급 시 명세서를 교부해야 합니다.</li><li><strong>퇴직금</strong>: 주 15시간 이상, 1년 이상 근무한 알바도 퇴직금을 받습니다. <a href="${base}/severance/">퇴직금 계산기</a>에서 확인하세요.</li></ul>
 ${affiliate({ title: '알바 급여 자동 계산·근태 관리 앱', desc: '출퇴근 기록으로 주휴수당·야간수당까지 자동 계산.', url: '#', cta: '앱 보기' })}
 ${faqHtml(faq)}`;
 }
@@ -72,7 +75,7 @@ export const tool = {
         content: `${breadcrumb([{ name: '홈', href: '/' }, { name, href: '/parttime/' }, { name: `시급 ${num(w)}원` }])}
 <h1>시급 ${num(w)}원 월급 계산${isMin ? ` (${YEAR}년 최저임금)` : ''}</h1>
 <p class="lead">시급 ${num(w)}원으로 하루 8시간, 주 5일 근무하면 <strong>주휴수당 포함 월 ${wonKo(full.monthlyGross)}</strong>, 일급은 ${num(full.dailyPay)}원입니다. 주 20시간(하루 5시간 × 4일)이면 월 ${wonKo(half.monthlyGross)}입니다.</p>
-<div class="card"><h2 style="margin-top:0">시급 ${num(w)}원 근무 형태별 월급</h2><div class="tbl-wrap"><table class="grid"><thead><tr><th>근무 형태</th><th>주 시간</th><th>주휴시간</th><th>월 환산시간</th><th>월급 (세전)</th></tr></thead><tbody>${[['풀타임 8h × 5일', 8, 5], ['6h × 5일', 6, 5], ['5h × 5일', 5, 5], ['5h × 4일', 5, 4], ['4h × 5일', 4, 5], ['5h × 3일', 5, 3], ['4h × 3일 (주휴 없음)', 4, 3], ['8h × 6일', 8, 6]].map(([l, h, d]) => { const r = calcParttime({ hourly: w, hoursPerDay: h, daysPerWeek: d }); return `<tr><td>${l}</td><td>${r.weeklyHours}h</td><td>${r.holidayHours}h</td><td>${r.monthlyHours}h</td><td>${num(r.monthlyGross)}원</td></tr>`; }).join('')}</tbody></table></div></div>
+<div class="card"><h2 style="margin-top:0">시급 ${num(w)}원 근무 형태별 월급</h2><div class="tbl-wrap"><table class="grid"><thead><tr><th>근무 형태</th><th>주 시간</th><th>주휴시간</th><th>월 환산시간</th><th>월급 (세전)</th></tr></thead><tbody>${[['풀타임 8h × 5일', 8, 5], ['6h × 5일', 6, 5], ['5h × 5일', 5, 5], ['5h × 4일', 5, 4], ['4h × 5일', 4, 5], ['5h × 3일', 5, 3], ['4h × 3일 (주휴 없음)', 4, 3], ['8h × 6일 (연장 가산 포함, 5인 이상)', 8, 6]].map(([l, h, d]) => { const r = calcParttime({ hourly: w, hoursPerDay: h, daysPerWeek: d }); return `<tr><td>${l}</td><td>${r.weeklyHours}h</td><td>${r.holidayHours}h</td><td>${r.monthlyHours}h</td><td>${num(r.monthlyGross)}원</td></tr>`; }).join('')}</tbody></table></div></div>
 ${ad('top')}
 <h2>조건 바꿔서 계산하기</h2>${calcForm(w)}
 <h2>시급 ${num(w)}원 주휴수당</h2>

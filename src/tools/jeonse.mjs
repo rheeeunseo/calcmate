@@ -3,7 +3,7 @@ import { num, wonKo } from '../lib/format.mjs';
 import { ad, faqHtml, faqJsonld, webAppJsonld, breadcrumb, relatedTools, field, select, base } from '../lib/html.mjs';
 
 const slug = 'jeonse', name = '전월세 전환 계산기';
-const BASE_RATE = 3.0; // 한국은행 기준금리 (2026.8.27 인상, 금통위 때마다 확인)
+const BASE_RATE = 3.25; // 한국은행 기준금리 (2026.11.26 인상, 금통위 때마다 확인)
 const LEGAL = BASE_RATE + 2;
 const faq = [
   { q: '전월세 전환율 법정 상한은?', a: `주택임대차보호법상 전환율 상한은 "기준금리 + 2%p"와 "10%" 중 낮은 값입니다. 기준금리 ${BASE_RATE}% 기준 ${LEGAL}%입니다. 다만 이 상한은 계약 기간 중 전세를 월세로 바꿀 때 적용되며, 신규 계약에는 강제되지 않습니다.` },
@@ -32,7 +32,7 @@ ${field({ id: 'rate', label: '전환율', unit: '%', value: LEGAL, inputmode: 'd
 <p><strong>월세 = (전세 보증금 − 월세 보증금) × 전환율 ÷ 12</strong>, <strong>환산 전세가 = 보증금 + 월세 × 12 ÷ 전환율</strong>. 전세 3억을 보증금 1억 월세로 바꾸면 전환율 ${LEGAL}% 기준 월 ${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: LEGAL }).monthly)}원, 시장 전환율 5.5%면 월 ${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: 5.5 }).monthly)}원입니다.</p>
 ${ad('inArticle')}
 <h2>전환율별 월세 (전세 3억 → 보증금 1억)</h2>
-<div class="tbl-wrap"><table class="grid"><thead><tr><th>전환율</th><th>월세</th><th>연간</th><th>비고</th></tr></thead><tbody>${[[LEGAL, '법정 상한'], [5, ''], [5.5, '수도권 시장 평균 수준'], [6, ''], [7, '지방·비아파트']].map(([r, n]) => `<tr><td>${r}%</td><td>${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: r }).monthly)}원</td><td>${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: r }).yearly)}원</td><td>${n}</td></tr>`).join('')}</tbody></table></div>
+<div class="tbl-wrap"><table class="grid"><thead><tr><th>전환율</th><th>월세</th><th>연간</th><th>비고</th></tr></thead><tbody>${[[5, ''], [LEGAL, '법정 상한'], [5.5, '수도권 시장 평균 수준'], [6, ''], [7, '지방·비아파트']].map(([r, n]) => `<tr><td>${r}%</td><td>${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: r }).monthly)}원</td><td>${num(convertJeonse({ jeonse: 3e8, deposit: 1e8, rate: r }).yearly)}원</td><td>${n}</td></tr>`).join('')}</tbody></table></div>
 <h2>전세 vs 월세, 어느 쪽이 유리한가</h2>
 <p>전세대출 금리가 전환율보다 낮으면 전세가 유리합니다. 2억을 전세대출(연 4%)로 조달하면 월 이자 약 ${num(2e8 * 0.04 / 12)}원인데, 같은 2억을 월세로 전환(5.5%)하면 월 ${num(convertJeonse({ jeonse: 2e8, deposit: 0, rate: 5.5 }).monthly)}원입니다. 다만 전세는 보증금 반환 리스크가 있어 보증보험료(보증금의 연 0.1~0.15% 수준)를 더해 비교해야 합니다. 대출 이자는 <a href="${base}/loan/">대출 이자 계산기</a>에서 만기일시상환으로 계산하세요.</p>
 <h2>임대인이 알아야 할 것</h2>
