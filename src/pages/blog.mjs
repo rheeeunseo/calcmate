@@ -26,7 +26,10 @@ export function renderBlogIndex({ config, articles }) {
 
 export function renderArticlePage({ config, tools, articles }, a) {
   const related = (a.relatedTools || []).map((s) => tools.find((t) => t.slug === s)).filter(Boolean);
-  const others = articles.filter((x) => x.slug !== a.slug).slice(0, 4);
+  const mine = new Set(a.relatedTools || []);
+  const rest = articles.filter((x) => x.slug !== a.slug);
+  const sameTopic = rest.filter((x) => (x.relatedTools || []).some((s) => mine.has(s)));
+  const others = [...sameTopic, ...rest.filter((x) => !sameTopic.includes(x))].slice(0, 6);
   return {
     path: `/blog/${a.slug}/`, priority: 0.6, lastmod: a.updated || a.date,
     title: a.title, description: a.description,

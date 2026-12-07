@@ -86,7 +86,12 @@ const ctx = { config, tools, articles };
 let count = 0;
 for (const p of pages) { await emit(await p(ctx)); count++; }
 for (const tool of tools) {
-  await emit({ ...(await tool.page(ctx)), path: `/${tool.slug}/`, priority: 0.9 }); count++;
+  const toolPage = await tool.page(ctx);
+  const guides = articles.filter((x) => (x.relatedTools || []).includes(tool.slug)).slice(0, 8);
+  if (guides.length) {
+    toolPage.content += `<section class="related"><h2>${tool.name} 관련 가이드</h2><div class="post-list">${guides.map((x) => `<a href="${config.basePath}/blog/${x.slug}/"><div class="t">${x.title}</div><div class="d">${x.description}</div></a>`).join('')}</div><p><a href="${config.basePath}/blog/">전체 글 보기 →</a></p></section>`;
+  }
+  await emit({ ...toolPage, path: `/${tool.slug}/`, priority: 0.9 }); count++;
   if (tool.pages) for (const sub of await tool.pages(ctx)) { if (!isIndexedSub(tool.slug, sub.path)) continue; await emit({ ...sub, priority: 0.7 }); count++; }
 }
 await emit(renderBlogIndex(ctx)); count++;

@@ -17,7 +17,7 @@ ${ad('top')}
 <div class="pill-list">${[30000, 50000, 70000, 100000, 150000].map((a) => `<a href="${base}/acquisition-tax/${a}/">${a / 10000}억 취득세</a>`).join('')}${[30000, 50000, 100000].map((a) => `<a href="${base}/brokerage/${a}/">${a / 10000}억 중개수수료</a>`).join('')}</div>
 <h2>대출 금액별 월 상환액</h2>
 <div class="pill-list">${[5000, 10000, 20000, 30000, 50000].map((a) => `<a href="${base}/loan/${a}/">${a >= 10000 ? a / 10000 + '억' : a.toLocaleString() + '만'}원 대출</a>`).join('')}</div>
-${articles.length ? `<h2>금융 가이드</h2><div class="post-list">${articles.slice(0, 5).map((a) => `<a href="${base}/blog/${a.slug}/"><div class="t">${esc(a.title)}</div><div class="d">${esc(a.description)}</div></a>`).join('')}</div><p><a href="${base}/blog/">전체 글 보기 →</a></p>` : ''}`,
+${articles.length ? `<h2>금융 가이드</h2><div class="post-list">${articles.slice(0, 12).map((a) => `<a href="${base}/blog/${a.slug}/"><div class="t">${esc(a.title)}</div><div class="d">${esc(a.description)}</div></a>`).join('')}</div><p><a href="${base}/blog/">전체 글 보기 →</a></p>` : ''}`,
 });
 
 const about = ({ config, tools, articles }) => ({
