@@ -441,6 +441,16 @@
       ],
       "status": "done",
       "publishedAt": "2026-12-07"
+    },
+    {
+      "slug": "wolse-seaek-gongje-hwangeup-hando",
+      "title": "월세 세액공제 2026 - 월세별 공제액과 연봉별 실제 환급 한도",
+      "relatedTools": [
+        "jeonse",
+        "salary"
+      ],
+      "status": "done",
+      "publishedAt": "2026-12-10"
     }
   ]
 }
