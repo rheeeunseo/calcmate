@@ -451,6 +451,15 @@
       ],
       "status": "done",
       "publishedAt": "2026-12-10"
+    },
+    {
+      "slug": "yeonbong-7000-silsuryeong-gyesan",
+      "title": "연봉 7000만원 월 실수령액 484만원 - 공제 항목과 조건별 차이 (2026년)",
+      "relatedTools": [
+        "salary"
+      ],
+      "status": "done",
+      "publishedAt": "2026-12-14"
     }
   ]
 }
