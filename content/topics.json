@@ -460,6 +460,15 @@
       ],
       "status": "done",
       "publishedAt": "2026-12-14"
+    },
+    {
+      "slug": "yeonbong-8000-silsuryeong-gyesan",
+      "title": "연봉 8000만원 월 실수령액 542만원 - 공제 항목과 조건별 차이 (2026년)",
+      "relatedTools": [
+        "salary"
+      ],
+      "status": "done",
+      "publishedAt": "2026-12-17"
     }
   ]
 }
