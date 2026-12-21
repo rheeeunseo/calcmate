@@ -469,6 +469,15 @@
       ],
       "status": "done",
       "publishedAt": "2026-12-17"
+    },
+    {
+      "slug": "yeonbong-2500-silsuryeong-gyesan",
+      "title": "연봉 2500 월 실수령액 189만원 - 4대보험과 세금 공제 항목 (2026년)",
+      "relatedTools": [
+        "salary"
+      ],
+      "status": "done",
+      "publishedAt": "2026-12-21"
     }
   ]
 }
